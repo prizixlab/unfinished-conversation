@@ -104,16 +104,10 @@ export function LetterForm() {
 export function DeleteLetterButton({ requestId }: { requestId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onDelete() {
-    if (
-      !window.confirm(
-        "Delete this letter and reply? Download the PDF first if you want to keep it. The used credit will not be restored."
-      )
-    ) {
-      return;
-    }
     setLoading(true);
     setError(null);
     try {
@@ -134,15 +128,45 @@ export function DeleteLetterButton({ requestId }: { requestId: string }) {
     }
   }
 
+  if (confirming) {
+    return (
+      <span className="inline-flex max-w-sm flex-col gap-2">
+        <span className="text-sm text-muted">
+          Delete this letter and reply? Download the PDF first if you want to
+          keep it. The used credit will not be restored.
+        </span>
+        <span className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={loading}
+            className="text-sm font-semibold text-red-300 underline underline-offset-4 disabled:opacity-60"
+          >
+            {loading ? "Deleting..." : "Yes, delete permanently"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            disabled={loading}
+            className="text-sm text-muted underline underline-offset-4 disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        </span>
+        {error ? <span className="text-xs text-red-300">{error}</span> : null}
+      </span>
+    );
+  }
+
   return (
     <span className="inline-flex flex-col gap-1">
       <button
         type="button"
-        onClick={onDelete}
+        onClick={() => setConfirming(true)}
         disabled={loading}
         className="text-sm text-red-300 underline underline-offset-4 disabled:opacity-60"
       >
-        {loading ? "Deleting..." : "Delete letter and reply"}
+        Delete letter and reply
       </button>
       {error ? <span className="text-xs text-red-300">{error}</span> : null}
     </span>
