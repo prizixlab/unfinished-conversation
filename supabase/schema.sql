@@ -782,3 +782,9 @@ revoke all on function public.claim_next_request_for_generation() from public, a
 revoke all on function public.claim_next_request_for_delivery() from public, anon, authenticated;
 grant execute on function public.claim_next_request_for_generation() to service_role;
 grant execute on function public.claim_next_request_for_delivery() to service_role;
+
+alter table public.requests
+  add column if not exists generation_attempts integer not null default 0,
+  add column if not exists delivery_attempts integer not null default 0;
+
+notify pgrst, 'reload schema';

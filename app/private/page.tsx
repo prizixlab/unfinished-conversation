@@ -5,6 +5,7 @@ import {
   DeleteLetterButton,
   EmailChangeForm,
   LetterForm,
+  ProcessLetterButton,
 } from "@/components/PrivateControls";
 import {
   getSessionPurchase,
@@ -164,6 +165,13 @@ export default async function PrivatePage({
                 <div className="whitespace-pre-wrap rounded-2xl border border-border px-5 py-5 text-sm leading-7">
                   {request.reply_text}
                 </div>
+              ) : null}
+
+              {!request.deleted_at &&
+              ["queued", "reply_generated", "failed_generation", "failed_email"].includes(
+                request.status
+              ) ? (
+                <ProcessLetterButton requestId={request.id} />
               ) : null}
 
               {!request.deleted_at ? (
