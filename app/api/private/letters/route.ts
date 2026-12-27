@@ -7,8 +7,10 @@ import {
 } from "@/lib/submissions";
 import { createBearerToken, hashBearerToken } from "@/lib/tokens";
 import { logSubmissionEvent } from "@/lib/submissionEvents";
+import { processSubmissionById } from "@/lib/fulfillment";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const purchase = await getSessionPurchase();
@@ -92,10 +94,30 @@ export async function POST(req: Request) {
     details: { purchase_id: purchase.id },
   });
 
+  let status = row.status;
+  try {
+    await processSubmissionById(row.id);
+    const { data: processed } = await supabaseAdmin
+      .from("requests")
+      .select("status")
+      .eq("id", row.id)
+      .maybeSingle();
+    status = processed?.status ?? status;
+  } catch (error) {
+    console.error("Immediate letter fulfillment failed", {
+      message:
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error && "message" in error
+            ? String(error.message)
+            : "Unknown error",
+    });
+  }
+
   return NextResponse.json({
     ok: true,
     id: row.id,
-    status: row.status,
+    status,
     creditsRemaining: Math.max(
       0,
       purchase.credits_total - purchase.credits_used - 1
