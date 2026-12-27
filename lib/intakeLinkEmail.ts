@@ -37,7 +37,7 @@ async function hasSentIntakeLinkEmail(submissionId: string) {
 }
 
 export async function sendIntakeLinkEmail(submission: SubmissionRow) {
-  if (!submission.email) {
+  if (!submission.email || !submission.stripe_session_id) {
     await logSubmissionEvent({
       submissionId: submission.id,
       stripeSessionId: submission.stripe_session_id,

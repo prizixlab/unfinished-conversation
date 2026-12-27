@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Unfinished Conversation',
-  description: 'A one-scenario ritual to write what was never said and receive a private response.'
+  description: 'Write what was never said and receive a private AI-generated response. One letter for $9 or three for $19.'
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

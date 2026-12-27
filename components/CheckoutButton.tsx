@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 
-export function CheckoutButton() {
+export function CheckoutButton({
+  packageCode,
+  label = 'Continue to payment',
+}: {
+  packageCode: 'single' | 'bundle';
+  label?: string;
+}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -10,7 +16,11 @@ export function CheckoutButton() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch('/api/checkout', { method: 'POST' });
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ package: packageCode }),
+      });
       if (!res.ok) {
         throw new Error('Unable to start checkout');
       }
@@ -30,7 +40,7 @@ export function CheckoutButton() {
         disabled={loading}
         className="glow-hover inline-flex items-center justify-center rounded-full border border-accent bg-accent px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-accent-text transition disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {loading ? 'Redirecting…' : 'Continue to payment'}
+        {loading ? 'Redirecting…' : label}
       </button>
       {error ? <p className="text-xs text-red-300">{error}</p> : null}
     </div>
