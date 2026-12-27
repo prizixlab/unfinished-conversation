@@ -173,6 +173,47 @@ export function DeleteLetterButton({ requestId }: { requestId: string }) {
   );
 }
 
+export function ProcessLetterButton({ requestId }: { requestId: string }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onProcess() {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/private/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || "Could not process this letter");
+      }
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not process");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={onProcess}
+        disabled={loading}
+        className="text-sm underline underline-offset-4 disabled:opacity-60"
+      >
+        {loading ? "Preparing reply..." : "Prepare reply now"}
+      </button>
+      {error ? <span className="text-xs text-red-300">{error}</span> : null}
+    </span>
+  );
+}
+
 export function EmailChangeForm({ currentEmail }: { currentEmail: string | null }) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
