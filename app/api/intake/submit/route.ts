@@ -88,7 +88,20 @@ export async function POST(req: Request) {
 
   try {
     const stripeSession = await stripe.checkout.sessions.retrieve(stripeSessionId);
-    if (!stripeSession || stripeSession.payment_status !== "paid") {
+    if (stripeSession.metadata?.package) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Use your private page to write with letter credits.",
+        },
+        { status: 409 }
+      );
+    }
+    if (
+      !stripeSession ||
+      stripeSession.payment_status !== "paid" ||
+      stripeSession.metadata?.product !== "verba-non-dicta"
+    ) {
       return NextResponse.json(
         { ok: false, error: "Payment not verified" },
         { status: 403 }
@@ -105,7 +118,6 @@ export async function POST(req: Request) {
       try {
         submission = await upsertPaidSubmissionFromStripeSession(stripeSession);
         console.info("Intake created paid submission before queueing", {
-          stripeSessionId,
           livemode: stripeSession.livemode,
         });
       } catch (fallbackError) {
@@ -165,7 +177,6 @@ export async function POST(req: Request) {
       {
         ok: true,
         id: queued.id,
-        stripeSessionId: queued.stripe_session_id,
         status: queued.status,
       },
       { status: 200 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 const faqs: { q: string; a: string }[] = [
     {
         q: "What is this?",
-        a: "A private writing experience for people who want to say something to someone they loved who is no longer here — and receive one thoughtful reply, once.",
+        a: "A private writing experience for people who want to say something to someone they loved who is no longer here — and receive a thoughtful AI-generated reply.",
     },
     {
         q: "Who is this for?",
@@ -15,7 +15,7 @@ const faqs: { q: string; a: string }[] = [
     },
     {
         q: "When does the reply arrive?",
-        a: "Within 24 hours (often sooner). The reply is delivered by email link. If it’s not visible, check Spam/Promotions and mark it as “Not spam.”",
+        a: "Within 24 hours. The reply is delivered by email link and also appears on your private page. If it’s not visible, check Spam/Promotions and mark it as “Not spam.”",
     },
     {
         q: "Can I write in my native language?",
@@ -23,7 +23,7 @@ const faqs: { q: string; a: string }[] = [
     },
     {
         q: "Where is my message stored?",
-        a: "Messages are stored in the app’s database so the reply can be generated and delivered. They are not public. For the strongest privacy, avoid including sensitive personal identifiers you wouldn’t want stored (addresses, account numbers, etc.).",
+        a: "Your message is sent to OpenAI to generate the reply and stored in our database until you delete it from your private page. It is not public. Avoid sensitive identifiers you do not need to include.",
     },
     {
         q: "Is this therapy or a crisis service?",
@@ -31,11 +31,11 @@ const faqs: { q: string; a: string }[] = [
     },
     {
         q: "How many replies do I get?",
-        a: "One. One entry → one reply → one closing moment.",
+        a: "Choose one letter for $9 or three letters for $19. Credits do not expire.",
     },
     {
-        q: "What if I close the page after paying?",
-        a: "After checkout, a resume link will arrive by email. Your link is valid for 24 hours and allows one message submission during that time. If it’s not visible, check Spam/Promotions and mark it as “Not spam.”",
+        q: "What if I close the page after paying or lose my link?",
+        a: "Use the recovery page with your purchase email. We will send a fresh one-time sign-in link to your private page and remaining credits.",
     },
 ];
 

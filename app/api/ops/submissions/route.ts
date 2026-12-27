@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { retryFailedSubmission } from "@/lib/submissions";
+import { constantTimeStringEqual } from "@/lib/tokens";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,8 @@ function getBearerToken(req: Request) {
 
 function authorize(req: Request) {
   const secret = process.env.CRON_SECRET;
-  return Boolean(secret && getBearerToken(req) === secret);
+  const token = getBearerToken(req);
+  return Boolean(secret && token && constantTimeStringEqual(token, secret));
 }
 
 export async function GET(req: Request) {
@@ -86,7 +88,10 @@ export async function POST(req: Request) {
 
   try {
     const data = await retryFailedSubmission(body.submissionId, targetStatus);
-    return NextResponse.json({ ok: true, submission: data });
+    return NextResponse.json({
+      ok: true,
+      submission: { id: data.id, status: data.status },
+    });
   } catch (error) {
     return NextResponse.json(
       {

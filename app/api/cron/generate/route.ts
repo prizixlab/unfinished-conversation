@@ -12,6 +12,11 @@ import {
   markGenerationFailure,
   markGenerationSuccess,
 } from "@/lib/submissions";
+import {
+  createDeliveryLink,
+  getPurchaseById,
+} from "@/lib/purchases";
+import { constantTimeStringEqual } from "@/lib/tokens";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -72,14 +77,29 @@ async function processDeliveryBatch() {
     }
 
     try {
-      if (!submission.email) {
-        throw new Error("Submission is missing recipient email");
+      let recipientEmail = submission.email;
+      let resultUrl: string;
+
+      if (submission.purchase_id) {
+        const purchase = await getPurchaseById(submission.purchase_id);
+        if (!purchase?.access_email) {
+          throw new Error("Purchase is missing an access email");
+        }
+        recipientEmail = purchase.access_email;
+        resultUrl = await createDeliveryLink(purchase.id);
+      } else {
+        if (!submission.token) {
+          throw new Error("Legacy submission is missing a result token");
+        }
+        resultUrl = buildResultUrl(submission.token);
       }
 
-      const resultUrl = buildResultUrl(submission.token);
+      if (!recipientEmail) {
+        throw new Error("Submission is missing recipient email");
+      }
       const resendResponse = await resend.emails.send({
         from: `${fromName} <${fromEmail}>`,
-        to: submission.email,
+        to: recipientEmail,
         subject: "Your letter is ready",
         text: `Your letter is ready.\n\nRead it here:\n${resultUrl}\n\nIf you do not see future emails from Verba Non Dicta, check your spam or promotions folder and mark the message as “Not spam.”\n\n— Verba Non Dicta`,
       });
@@ -121,7 +141,7 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const bearerToken = getBearerToken(req);
 
-  if (!secret || bearerToken !== secret) {
+  if (!secret || !bearerToken || !constantTimeStringEqual(bearerToken, secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -131,7 +151,7 @@ export async function GET(req: Request) {
   const stuckThreshold = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const { data: stuckRecords, error: stuckError } = await supabaseAdmin
     .from('requests')
-    .select('id, stripe_session_id, status, processing_started_at')
+    .select('id, status, processing_started_at')
     .in('status', ['generating_reply', 'sending_email'])
     .lt('processing_started_at', stuckThreshold);
 

@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { supabaseAdmin } from "@/lib/supabase";
 import { logSubmissionEvent } from "@/lib/submissionEvents";
 import { detectLanguage } from "@/lib/language";
+import { hashBearerToken } from "@/lib/tokens";
 
 export const SUBMISSION_STATUSES = [
   "paid",
@@ -15,13 +16,18 @@ export const SUBMISSION_STATUSES = [
   "failed_generation",
   "failed_email",
   "expired",
+  "deleted",
 ] as const;
 
 export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
 
 export type SubmissionRow = {
   id: string;
-  stripe_session_id: string;
+  stripe_session_id: string | null;
+  purchase_id: string | null;
+  credit_consumed_at: string | null;
+  deleted_at: string | null;
+  token_hash: string | null;
   payment_status: string;
   session_expires_at: string | null;
   email: string | null;
@@ -35,7 +41,7 @@ export type SubmissionRow = {
   email_sent_at: string | null;
   email_delivery_status: string | null;
   email_provider_id: string | null;
-  token: string;
+  token: string | null;
   error_code: string | null;
   error_message: string | null;
   is_consumed: boolean;
@@ -203,17 +209,33 @@ export async function getSubmissionByStripeSessionId(sessionId: string) {
 }
 
 export async function getSubmissionByToken(token: string) {
-  const { data, error } = await supabaseAdmin
+  const byHash = await supabaseAdmin
+    .from("requests")
+    .select("*")
+    .eq("token_hash", hashBearerToken(token))
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (byHash.error) {
+    throw byHash.error;
+  }
+  if (byHash.data) {
+    return byHash.data as SubmissionRow;
+  }
+
+  // Legacy result links stored the plaintext token. New letters never do.
+  const legacy = await supabaseAdmin
     .from("requests")
     .select("*")
     .eq("token", token)
+    .is("deleted_at", null)
     .maybeSingle();
 
-  if (error) {
-    throw error;
+  if (legacy.error) {
+    throw legacy.error;
   }
 
-  return (data as SubmissionRow | null) ?? null;
+  return (legacy.data as SubmissionRow | null) ?? null;
 }
 
 export function parseIntakePayload(body: any) {

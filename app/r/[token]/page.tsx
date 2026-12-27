@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSubmissionByToken, RESULT_VISIBLE_STATUSES } from '@/lib/submissions';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: 'Your response — Verba Non Dicta',
+  robots: { index: false, follow: false },
+};
 
 export default async function ResultPage({ params }: { params: { token: string } }) {
   const data = await getSubmissionByToken(params.token);

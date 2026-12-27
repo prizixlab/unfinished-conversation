@@ -36,7 +36,7 @@ export default function HomePage() {
           </Link>
 
           <div className="rounded-3xl border border-border px-6 py-3 text-sm text-muted">
-            One private message. One thoughtful response. One closing moment.
+            One letter for $9, or three for $19. Credits do not expire.
           </div>
         </div>
       </div>
@@ -50,6 +50,12 @@ export default function HomePage() {
             className="underline underline-offset-4 hover:text-text"
           >
             FAQ
+          </Link>
+          <Link
+            href="/recover"
+            className="underline underline-offset-4 hover:text-text"
+          >
+            Recover access
           </Link>
         </div>
       </div>
