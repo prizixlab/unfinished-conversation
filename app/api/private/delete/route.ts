@@ -39,9 +39,13 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Letter deletion failed", {
-      message: error instanceof Error ? error.message : "Unknown error",
-    });
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" && error && "message" in error
+          ? String(error.message)
+          : "Unknown error";
+    console.error("Letter deletion failed", { message });
     return NextResponse.json(
       { ok: false, error: "Could not delete this letter" },
       { status: 500 }

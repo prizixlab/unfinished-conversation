@@ -699,3 +699,7 @@ comment on table public.access_tokens is
 'Hashed magic-link, session, delivery-link, and email-change tokens. Server/service-role access only; RLS enabled with no anon or authenticated policies.';
 comment on table public.stripe_events is
 'Stripe webhook idempotency ledger. Server/service-role access only; RLS enabled with no anon or authenticated policies.';
+
+-- Deleted letters clear the delivery email along with the private content.
+alter table public.requests
+  alter column email drop not null;
